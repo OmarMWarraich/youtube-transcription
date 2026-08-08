@@ -1,0 +1,5 @@
+yt-dlp>=2025.0.0
+youtube-transcript-api>=1.0.0
+faster-whisper>=1.1.0
+click>=8.0
+python-dotenv>=1.0
