@@ -19,7 +19,10 @@ def download_audio(
     Returns the path to the resulting MP3 file.
     """
     if output_dir is None:
-        output_dir = Path(tempfile.gettempdir())
+        # Use a persistent workspace directory rather than the system temp
+        # directory so long-running transcriptions don't lose their audio
+        # if the OS cleans up temp files mid-run.
+        output_dir = Path.cwd() / "downloads"
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 

@@ -15,7 +15,8 @@ def load_model(
     """Load a faster-whisper model, using env vars for defaults."""
     model_size = model_size or os.getenv("WHISPER_MODEL", "large-v3-turbo")
     device = device or os.getenv("WHISPER_DEVICE", "cpu")
-    compute_type = compute_type or os.getenv("WHISPER_COMPUTE_TYPE", "float16")
+    # int8 is the safe default for CPU; float16 is not supported by the CPU backend.
+    compute_type = compute_type or os.getenv("WHISPER_COMPUTE_TYPE", "int8")
     return WhisperModel(model_size, device=device, compute_type=compute_type)
 
 

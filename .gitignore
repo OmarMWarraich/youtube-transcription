@@ -48,9 +48,17 @@ GUIDE.md
 .github/instructions/workflow-instructions.md
 .github/*instructions.md
 
-# Temporary audio files
+# Generated outputs
+*.log
+transcript_*.txt
+transcript_*.srt
+transcript_*.vtt
+transcript_*.json
 *.mp3
 *.wav
-*.m4a
 *.webm
+*.m4a
 *.part
+
+# Downloaded audio files
+downloads/

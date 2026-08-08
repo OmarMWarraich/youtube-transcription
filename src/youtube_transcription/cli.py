@@ -99,6 +99,9 @@ def main(
         model = load_model(model_size=model_name)
 
         click.echo("Transcribing audio...", err=True)
+        # transcribe() returns a generator; it reads from the audio file only
+        # when consumed, so we must not delete audio_path until formatting is
+        # complete.
         segments = transcribe(
             audio_path,
             model=model,
@@ -106,22 +109,38 @@ def main(
         )
         source = "audio"
 
-        if not keep_audio:
-            try:
-                audio_path.unlink()
-                click.echo("Cleaned up downloaded audio.", err=True)
-            except OSError:
-                pass
-
     # 3. Format and output
     formatter = FORMATTERS[output_format.lower()]()
-    rendered = formatter.format(segments)
 
     if output:
-        Path(output).write_text(rendered, encoding="utf-8")
+        output_path = Path(output)
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+
+        if output_format.lower() == "txt":
+            # Stream text output so long transcriptions save progress
+            # incrementally instead of buffering everything in memory.
+            click.echo(f"Streaming {source} transcript to {output}...", err=True)
+            with output_path.open("w", encoding="utf-8") as f:
+                for seg in segments:
+                    f.write(seg["text"].strip())
+                    f.write(" ")
+                    f.flush()
+        else:
+            rendered = formatter.format(segments)
+            output_path.write_text(rendered, encoding="utf-8")
+
         click.echo(f"Wrote {source} transcript to {output}", err=True)
     else:
+        rendered = formatter.format(segments)
         click.echo(rendered)
+
+    # Only delete the audio after the generator has been fully consumed.
+    if source == "audio" and not keep_audio:
+        try:
+            audio_path.unlink()
+            click.echo("Cleaned up downloaded audio.", err=True)
+        except OSError:
+            pass
 
 
 if __name__ == "__main__":
